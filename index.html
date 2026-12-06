@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Base Ops">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
-<title>Airfield Database v24</title>
+<title>Airfield Database v25</title>
 <style>
 :root{--bg:#0e1621;--panel:#16212f;--panel2:#1c2a3b;--line:#2b3c52;--txt:#e6edf5;--mut:#8fa3ba;--acc:#4fb3ff;--warn:#ffc000;--ok:#3ecf8e;--bad:#ff6b6b}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
@@ -52,7 +52,7 @@ a{color:var(--acc)}.warnbar{background:#4a3a00;color:#ffe08a;padding:6px 14px;fo
 </style></head><body>
 <div id="lock"><h2>Airfield Database</h2><input type="password" id="pw" placeholder="Password" autocomplete="off"><button id="pwgo" type="button">Unlock</button><div id="lockmsg"></div></div>
 <div class="warnbar" id="warn">Browser storage is blocked here, so notes only last until you close this page. Use Last synced to save a backup file.</div>
-<header><h1 id="home" title="Home">Airfield Database</h1><span class="badge">v24</span><span class="sp"></span>
+<header><h1 id="home" title="Home">Airfield Database</h1><span class="badge">v25</span><span class="sp"></span>
 <button id="bak">Backup</button><button id="imp">Import notes</button><input type="file" id="impf" accept=".json" hidden>
 <button id="sync" title="Sync notes and favorites with the cloud"><span class="d"></span><span id="synctxt">Last synced: never</span></button></header>
 <div id="top"><div id="sbar"><input type="search" id="q" placeholder="Search ICAO, airfield name, or country" autocomplete="off"><button id="homebtn" type="button">Home</button></div><div id="hint">Press Enter to open the top result.</div><div id="dated">Giant Reports / FLIPs Dated: 9/22/2026</div></div>
@@ -112,7 +112,7 @@ function idb(){return new Promise(function(res,rej){if(!window.indexedDB)return 
 function cget(id){return idb().then(function(db){return new Promise(function(res){var q=db.transaction('p').objectStore('p').get(id);q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})}).catch(function(){return []})}
 function cput(id,v){return idb().then(function(db){db.transaction('p','readwrite').objectStore('p').put(v,id)}).catch(function(){})}
 function pk(id,slot){return slot?id+'~'+slot:id}
-function paintPhotos(id,list,slot){var el=document.getElementById(slot?'photos-'+slot:'photos');if(!el||sel!==id)return;var h='';if(!slot&&TAXI.indexOf(id)>=0)list=[{i:-1,d:'taxi/'+id+'.jpg',n:'Taxi map (TDT)'}].concat(list);list.forEach(function(p){h+='<img class="ph" data-ph="'+p.i+'" src="'+p.d+'" alt="'+esc(p.n||'')+'">'});h+='<label class="phadd" title="'+(slot==='tw'?'Add a gouged-up plate photo':'Add a photo or map')+'">+<input type="file" accept="image/*" multiple hidden id="phfile'+(slot||'')+'"></label>';el.innerHTML=h;
+function paintPhotos(id,list,slot){var el=document.getElementById(slot?'photos-'+slot:'photos');if(!el||sel!==id)return;var h='';if(slot==='tw'&&TAXI.indexOf(id)>=0)list=[{i:-1,d:'taxi/'+id+'.jpg',n:'Taxi map (TDT)'}].concat(list);list.forEach(function(p){h+='<img class="ph" data-ph="'+p.i+'" src="'+p.d+'" alt="'+esc(p.n||'')+'">'});h+='<label class="phadd" title="'+(slot==='tw'?'Add a gouged-up plate photo':'Add a photo or map')+'">+<input type="file" accept="image/*" multiple hidden id="phfile'+(slot||'')+'"></label>';el.innerHTML=h;
  var f=document.getElementById('phfile'+(slot||''));f.onchange=function(){var fs=[].slice.call(f.files);f.value='';uploadPhotos(id,fs,slot)};
  [].forEach.call(el.querySelectorAll('.ph'),function(im){im.onclick=function(){openLb(id,list,+im.getAttribute('data-ph'),slot)}})}
 function loadPhotos(id,slot){var k=pk(id,slot);cget(k).then(function(l){paintPhotos(id,l,slot)});if(syncKey()){imgApi('img/list',{a:k}).then(function(j){cput(k,j.images);paintPhotos(id,j.images,slot)}).catch(function(){})}}
@@ -177,7 +177,7 @@ function doSync(){if(syncing)return;var key=null;try{key=localStorage.getItem('a
  .catch(function(e){updSync();toast('Sync failed: '+(e.message==='Failed to fetch'?'no connection':e.message))})
  .then(function(){syncing=false})}
 document.getElementById('sync').onclick=doSync;
-document.getElementById('bak').onclick=function(){var n=Object.keys(data.notes).length;var blob=new Blob([JSON.stringify({version:18,exported:new Date().toISOString(),data:data},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='airfield-notes-v24.json';document.body.appendChild(a);a.click();a.remove();toast('Saved a backup file of '+n+' notes.')};
+document.getElementById('bak').onclick=function(){var n=Object.keys(data.notes).length;var blob=new Blob([JSON.stringify({version:18,exported:new Date().toISOString(),data:data},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='airfield-notes-v25.json';document.body.appendChild(a);a.click();a.remove();toast('Saved a backup file of '+n+' notes.')};
 document.getElementById('imp').onclick=function(){document.getElementById('impf').click()};
 document.getElementById('impf').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),c=0;
  var src=j.data&&j.data.notes?j.data.notes:(j.notes||j);var tch=j.data&&j.data.touch?j.data.touch:{};
