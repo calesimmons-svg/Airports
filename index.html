@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Base Ops">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
-<title>Airfield Database v23</title>
+<title>Airfield Database v24</title>
 <style>
 :root{--bg:#0e1621;--panel:#16212f;--panel2:#1c2a3b;--line:#2b3c52;--txt:#e6edf5;--mut:#8fa3ba;--acc:#4fb3ff;--warn:#ffc000;--ok:#3ecf8e;--bad:#ff6b6b}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
@@ -52,7 +52,7 @@ a{color:var(--acc)}.warnbar{background:#4a3a00;color:#ffe08a;padding:6px 14px;fo
 </style></head><body>
 <div id="lock"><h2>Airfield Database</h2><input type="password" id="pw" placeholder="Password" autocomplete="off"><button id="pwgo" type="button">Unlock</button><div id="lockmsg"></div></div>
 <div class="warnbar" id="warn">Browser storage is blocked here, so notes only last until you close this page. Use Last synced to save a backup file.</div>
-<header><h1 id="home" title="Home">Airfield Database</h1><span class="badge">v23</span><span class="sp"></span>
+<header><h1 id="home" title="Home">Airfield Database</h1><span class="badge">v24</span><span class="sp"></span>
 <button id="bak">Backup</button><button id="imp">Import notes</button><input type="file" id="impf" accept=".json" hidden>
 <button id="sync" title="Sync notes and favorites with the cloud"><span class="d"></span><span id="synctxt">Last synced: never</span></button></header>
 <div id="top"><div id="sbar"><input type="search" id="q" placeholder="Search ICAO, airfield name, or country" autocomplete="off"><button id="homebtn" type="button">Home</button></div><div id="hint">Press Enter to open the top result.</div><div id="dated">Giant Reports / FLIPs Dated: 9/22/2026</div></div>
@@ -112,7 +112,7 @@ function idb(){return new Promise(function(res,rej){if(!window.indexedDB)return 
 function cget(id){return idb().then(function(db){return new Promise(function(res){var q=db.transaction('p').objectStore('p').get(id);q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})}).catch(function(){return []})}
 function cput(id,v){return idb().then(function(db){db.transaction('p','readwrite').objectStore('p').put(v,id)}).catch(function(){})}
 function pk(id,slot){return slot?id+'~'+slot:id}
-function paintPhotos(id,list,slot){var el=document.getElementById(slot?'photos-'+slot:'photos');if(!el||sel!==id)return;var h='';list.forEach(function(p){h+='<img class="ph" data-ph="'+p.i+'" src="'+p.d+'" alt="'+esc(p.n||'')+'">'});h+='<label class="phadd" title="'+(slot==='tw'?'Add a gouged-up plate photo':'Add a photo or map')+'">+<input type="file" accept="image/*" multiple hidden id="phfile'+(slot||'')+'"></label>';el.innerHTML=h;
+function paintPhotos(id,list,slot){var el=document.getElementById(slot?'photos-'+slot:'photos');if(!el||sel!==id)return;var h='';if(!slot&&TAXI.indexOf(id)>=0)list=[{i:-1,d:'taxi/'+id+'.jpg',n:'Taxi map (TDT)'}].concat(list);list.forEach(function(p){h+='<img class="ph" data-ph="'+p.i+'" src="'+p.d+'" alt="'+esc(p.n||'')+'">'});h+='<label class="phadd" title="'+(slot==='tw'?'Add a gouged-up plate photo':'Add a photo or map')+'">+<input type="file" accept="image/*" multiple hidden id="phfile'+(slot||'')+'"></label>';el.innerHTML=h;
  var f=document.getElementById('phfile'+(slot||''));f.onchange=function(){var fs=[].slice.call(f.files);f.value='';uploadPhotos(id,fs,slot)};
  [].forEach.call(el.querySelectorAll('.ph'),function(im){im.onclick=function(){openLb(id,list,+im.getAttribute('data-ph'),slot)}})}
 function loadPhotos(id,slot){var k=pk(id,slot);cget(k).then(function(l){paintPhotos(id,l,slot)});if(syncKey()){imgApi('img/list',{a:k}).then(function(j){cput(k,j.images);paintPhotos(id,j.images,slot)}).catch(function(){})}}
@@ -120,7 +120,7 @@ function shrink(file){return new Promise(function(res,rej){var im=new Image(),u=
 function uploadPhotos(id,files,slot){if(!files.length)return;if(!askKey())return;var n=0,fail=null;toast('Uploading '+files.length+' photo'+(files.length>1?'s':'')+'...');
  files.reduce(function(p,f){return p.then(function(){return shrink(f).then(function(d){return imgApi('img/put',{a:pk(id,slot),n:f.name,d:d})}).then(function(){n++}).catch(function(e){fail=e.message==='Failed to fetch'?'no connection':e.message})})},Promise.resolve()).then(function(){toast(n?('Uploaded '+n+' photo'+(n>1?'s':'')+(fail?'. Some failed: '+fail:'.')):'Upload failed: '+fail);loadPhotos(id,slot)})}
 function openLb(id,list,pid,slot){var p=list.filter(function(x){return x.i===pid})[0];if(!p)return;var d=document.createElement('div');d.id='lb';d.innerHTML='<img src="'+p.d+'" alt=""><div class="bar"><button type="button" class="del">Delete</button><button type="button" class="cl">Close</button></div>';document.body.appendChild(d);
- function close(){d.remove()}d.querySelector('.cl').onclick=close;d.onclick=function(e){if(e.target===d)close()};
+ function close(){d.remove()}d.querySelector('.cl').onclick=close;if(pid===-1)d.querySelector('.del').style.display='none';d.onclick=function(e){if(e.target===d)close()};
  d.querySelector('.del').onclick=function(){if(!confirm('Delete this photo?'))return;imgApi('img/del',{i:pid}).then(function(){close();toast('Photo deleted.');return imgApi('img/list',{a:pk(id,slot)})}).then(function(j){cput(pk(id,slot),j.images);paintPhotos(id,j.images,slot)}).catch(function(e){toast('Delete failed: '+e.message)})}}
 function show(id){var a=BY[id];if(!a)return;setCompact(true);sel=id;main.className='wide';
  var h='<div class="hd"><h1 class="big">'+esc(a.icao)+'</h1><div id="photos"></div></div><div class="sub">'+esc(a.name)+(a.tz!=null?'<span class="tz">('+tzFmt(a.tz)+')</span>':'')+'</div><div class="meta"><span id="favslot">'+star(a.id)+'</span><span>'+esc(a.country)+'</span>'+(a.lat!=null?'<span class="mono">'+a.lat.toFixed(5)+', '+a.lon.toFixed(5)+'</span><a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+a.lat+','+a.lon+'">Map</a>':'<span>No position in report</span>')+'<span class="qh" style="display:inline-flex;align-items:center;gap:6px"><b style="font-weight:600">Quiet Hours</b><input type="text" data-id="'+esc(a.id)+'" data-f="quiet" value="'+esc(getNote(a.id,'quiet'))+'" placeholder="e.g. 2200-0600L" style="width:150px;padding:4px 8px;font-size:14px"></span>'+(a.id!==a.icao?'<span class="sub2">Report: '+esc(a.id)+'</span>':'')+'</div>';
@@ -142,7 +142,7 @@ function show(id){var a=BY[id];if(!a)return;setCompact(true);sel=id;main.classNa
  else h+='<div class="sub2">No takeoff minimums loaded for this airfield. Only the Pacific book has been read so far; US terminal books are still to add.</div>';
  h+=nb(a.id,'takeoff','Takeoff minimums / departure procedure');
  h+='<div class="sub2" style="margin-top:10px"><b>Takeoff obstacle notes</b></div>'+(a.tk&&a.tk.obs.length?'<div class="pre scroll" style="padding:8px">'+a.tk.obs.map(esc).join('\n')+'</div>':'<div class="sub2">None loaded.</div>')+nb(a.id,'obstacles','Takeoff obstacle notes')+'</details></section>';
- h+='<section><div class="twh"><h2>Taxiways'+(a.tw?' ('+a.tw.length+')':'')+'</h2><div class="twp">'+(TAXI.indexOf(a.icao)>=0?'<a class="sub2" target="_blank" rel="noopener" href="taxi/'+a.icao+'_airport_map_highlighted.pdf">Taxi map (TDT)</a>':'')+'<span class="sub2">Gouged-up plate</span><div id="photos-tw" class="phrow"></div></div></div>';
+ h+='<section><div class="twh"><h2>Taxiways'+(a.tw?' ('+a.tw.length+')':'')+'</h2><div class="twp"><span class="sub2">Gouged-up plate</span><div id="photos-tw" class="phrow"></div></div></div>';
  if(!a.tw)h+='<div class="sub2">No taxiway data in report.</div>';else{
   var off=a.tw.filter(function(t){return t[2]!==840}).length;
   h+='<label class="sub2"><input type="checkbox" id="twoff"'+(twOnly[a.id]?' checked':'')+'> Show only TDT not 840 ('+off+')</label><div class="scroll" style="margin-top:6px"><table><tr><th>Taxiway</th><th class="n">Width (ft)</th><th class="n">TDT</th></tr>';
@@ -177,7 +177,7 @@ function doSync(){if(syncing)return;var key=null;try{key=localStorage.getItem('a
  .catch(function(e){updSync();toast('Sync failed: '+(e.message==='Failed to fetch'?'no connection':e.message))})
  .then(function(){syncing=false})}
 document.getElementById('sync').onclick=doSync;
-document.getElementById('bak').onclick=function(){var n=Object.keys(data.notes).length;var blob=new Blob([JSON.stringify({version:18,exported:new Date().toISOString(),data:data},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='airfield-notes-v23.json';document.body.appendChild(a);a.click();a.remove();toast('Saved a backup file of '+n+' notes.')};
+document.getElementById('bak').onclick=function(){var n=Object.keys(data.notes).length;var blob=new Blob([JSON.stringify({version:18,exported:new Date().toISOString(),data:data},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='airfield-notes-v24.json';document.body.appendChild(a);a.click();a.remove();toast('Saved a backup file of '+n+' notes.')};
 document.getElementById('imp').onclick=function(){document.getElementById('impf').click()};
 document.getElementById('impf').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),c=0;
  var src=j.data&&j.data.notes?j.data.notes:(j.notes||j);var tch=j.data&&j.data.touch?j.data.touch:{};
