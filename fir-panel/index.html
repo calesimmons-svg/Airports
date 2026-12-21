@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v13</title>
+<title>FIRRY v14</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -66,6 +66,15 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font:13px/1.15 -apple
 .f{display:flex;flex-direction:column;gap:.6vh;min-width:0}
 .f label{font-size:clamp(9px,2.5vh,12px);letter-spacing:.09em;color:var(--mut);text-transform:uppercase;font-weight:700}
 .f label .dn{color:var(--blu);letter-spacing:0;text-transform:none;font-weight:600;margin-left:.6em}
+.wh{--ih:clamp(30px,8.4vh,42px);position:relative;display:flex;align-items:stretch;height:calc(var(--ih)*3);background:var(--card2);border:2px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y}
+.wh .wc{flex:1;min-width:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:var(--ih) 0;position:relative;z-index:1}
+.wh .wc::-webkit-scrollbar{display:none}
+.wh .wc i{display:block;height:var(--ih);scroll-snap-align:center;scroll-snap-stop:always;text-align:center;font:800 clamp(17px,5.4vh,26px)/var(--ih) ui-monospace,Menlo,monospace;font-style:normal;color:#5c6680}
+.wh .wc i.on{color:var(--amb)}
+.wh .co{align-self:center;color:var(--amb);font:800 clamp(17px,5.4vh,26px) ui-monospace,Menlo,monospace;position:relative;z-index:1}
+.wh::before{content:"";position:absolute;left:5px;right:5px;top:var(--ih);height:var(--ih);border-top:2px solid var(--amb);border-bottom:2px solid var(--amb);border-radius:8px;opacity:.55;pointer-events:none;z-index:2}
+.wh::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--card2),transparent 30%,transparent 70%,var(--card2));pointer-events:none;z-index:2;opacity:.85}
+.wh.unset .wc i.on{color:#8a93aa}
 input.in{background:var(--card2);border:2px solid var(--line);border-radius:10px;color:var(--amb);font:800 clamp(18px,6vh,28px) ui-monospace,Menlo,monospace;padding:.5vh 1vw;width:100%;text-align:center}
 input.in:focus{outline:none;border-color:var(--blu)}
 input.in.dst{color:var(--blu);text-transform:uppercase}
@@ -158,8 +167,8 @@ input.in.dst{color:var(--blu);text-transform:uppercase}
 <div class="sheet" id="sheet">
   <div class="sh"><h2>Nap &amp; time setup</h2><button class="okbtn" id="suDone">Done ✓</button></div>
   <div class="sb">
-    <div class="f"><label>Takeoff (Z)</label><input class="in" id="tko" inputmode="numeric" maxlength="5" placeholder="0000"></div>
-    <div class="f"><label>ETA (Z)</label><input class="in" id="eta" inputmode="numeric" maxlength="5" placeholder="0000"></div>
+    <div class="f"><label>Takeoff (Z)</label><div class="wh unset" id="tko"></div></div>
+    <div class="f"><label>ETA (Z)</label><div class="wh unset" id="eta"></div></div>
     <div class="f full"><label>Landing airport <span class="dn" id="dn"></span></label><input class="in dst" id="dst" list="apl" maxlength="4" placeholder="ICAO  (e.g. KSUU)" autocapitalize="characters" autocomplete="off" spellcheck="false"><datalist id="apl"></datalist></div>
     <div class="f"><label>Naps each</label><div class="seg" id="sgN"><b data-v="1">1</b><b data-v="2">2</b></div></div>
     <div class="f"><label>Pilots</label><div class="seg" id="sgP"><b data-v="2">2</b><b data-v="3">3</b><b data-v="4">4</b></div></div>
@@ -956,12 +965,25 @@ try{const s=JSON.parse(localStorage.getItem(FKEY)||'null');if(s&&s.on){Object.as
 setInterval(foodTick,500);['visibilitychange','pageshow','focus'].forEach(ev=>(ev==='focus'?window:document).addEventListener(ev,foodTick));
 /* ---------- setup wiring ---------- */
 function sum(){const t=p4(S.tko),e=p4(S.eta);$('suSum').textContent=(t===null&&e===null&&!S.dst)?'tap to set takeoff · ETA · landing':'TO '+(t===null?'—':f4(t)+'Z')+' · ETA '+(e===null?'—':f4(e)+'Z')+' · '+(S.dst||'no dest')+' · '+S.naps+' nap'+(S.naps>1?'s':'')+' · '+S.pilots+' pilots'}
-function openSheet(o){const sh=$('sheet');sh.classList.toggle('open',o);$('suBtn').querySelector('em').textContent=o?'▾':'▴'}
+function openSheet(o){const sh=$('sheet');sh.classList.toggle('open',o);if(o){$('tko')._draw=$('eta')._draw=null;setTimeout(wheelSync,60);setTimeout(wheelSync,350)}$('suBtn').querySelector('em').textContent=o?'▾':'▴'}
 $('suBtn').onclick=()=>openSheet(!$('sheet').classList.contains('open'));$('suDone').onclick=()=>openSheet(false);
 $('apl').innerHTML=APT.map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join('');
-function paint(){$('tko').value=S.tko?S.tko.replace(/\D/g,'').padStart(4,'0').replace(/(..)(..)/,'$1:$2'):'';$('eta').value=S.eta?S.eta.replace(/\D/g,'').padStart(4,'0').replace(/(..)(..)/,'$1:$2'):'';$('dst').value=S.dst;
+const pad2=n=>String(n).padStart(2,'0');
+function mkWheel(id,key){const el=$(id);el.innerHTML='';const cols=[];
+  [24,60].forEach((n,ci)=>{const c=document.createElement('div');c.className='wc';c.innerHTML=Array.from({length:n},(_,k)=>'<i>'+pad2(k)+'</i>').join('');el.appendChild(c);cols.push(c);if(!ci){const s=document.createElement('div');s.className='co';s.textContent=':';el.appendChild(s)}});
+  el._cols=cols;let tm=null;el._mute=0;
+  const ih=()=>cols[0].firstElementChild.offsetHeight||36;
+  const mark=()=>cols.forEach(c=>{const k=Math.round(c.scrollTop/ih());[...c.children].forEach((x,i)=>x.classList.toggle('on',i===k))});
+  cols.forEach(c=>c.addEventListener('scroll',()=>{if(performance.now()<el._mute)return;mark();clearTimeout(tm);tm=setTimeout(()=>{const h=Math.min(23,Math.round(cols[0].scrollTop/ih())),m=Math.min(59,Math.round(cols[1].scrollTop/ih()));S[key]=pad2(h)+pad2(m);el._draw=S[key];el.classList.remove('unset');save();sum();tick()},160)},{passive:true}));
+  el._set=v=>{const s=(v||'').replace(/\D/g,'').padStart(4,'0'),h=v?+s.slice(0,2):0,m=v?+s.slice(2):0;el.classList.toggle('unset',!v);
+    if(!cols[0].clientHeight)return false;el._mute=performance.now()+500;cols[0].scrollTop=h*ih();cols[1].scrollTop=m*ih();mark();return true};
+}
+mkWheel('tko','tko');mkWheel('eta','eta');
+function wheelSync(){for(const id of['tko','eta']){const el=$(id);if(!el._cols[0].clientHeight)continue;const ih=el._cols[0].firstElementChild.offsetHeight||36;
+  const cur=pad2(Math.round(el._cols[0].scrollTop/ih))+pad2(Math.round(el._cols[1].scrollTop/ih)),want=(S[id]||'').replace(/\D/g,'').padStart(4,'0');
+  if(el._draw!==(S[id]||'')){if(el._set(S[id]||''))el._draw=S[id]||''}}}
+function paint(){wheelSync();$('dst').value=S.dst;
   document.querySelectorAll('#sgN b').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.naps));document.querySelectorAll('#sgP b').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.pilots))}
-for(const id of['tko','eta'])$(id).addEventListener('change',e=>{const m=p4(e.target.value);S[id==='tko'?'tko':'eta']=m===null?'':f4(m).replace(':','');paint();save();tick()});
 $('dst').addEventListener('input',e=>{S.dst=e.target.value.toUpperCase().trim();save();tick()});
 $('sgN').onclick=e=>{const b=e.target.closest('b');if(b){S.naps=+b.dataset.v;paint();save();tick()}};
 $('sgP').onclick=e=>{const b=e.target.closest('b');if(b){S.pilots=+b.dataset.v;paint();save();tick()}};
