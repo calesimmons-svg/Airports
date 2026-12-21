@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v14</title>
+<title>FIRRY v15</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -972,14 +972,14 @@ const pad2=n=>String(n).padStart(2,'0');
 function mkWheel(id,key){const el=$(id);el.innerHTML='';const cols=[];
   [24,60].forEach((n,ci)=>{const c=document.createElement('div');c.className='wc';c.innerHTML=Array.from({length:n},(_,k)=>'<i>'+pad2(k)+'</i>').join('');el.appendChild(c);cols.push(c);if(!ci){const s=document.createElement('div');s.className='co';s.textContent=':';el.appendChild(s)}});
   el._cols=cols;let tm=null;el._mute=0;
-  const ih=()=>cols[0].firstElementChild.offsetHeight||36;
+  const ih=()=>(cols[0].firstElementChild.getBoundingClientRect().height||36);
   const mark=()=>cols.forEach(c=>{const k=Math.round(c.scrollTop/ih());[...c.children].forEach((x,i)=>x.classList.toggle('on',i===k))});
   cols.forEach(c=>c.addEventListener('scroll',()=>{if(performance.now()<el._mute)return;mark();clearTimeout(tm);tm=setTimeout(()=>{const h=Math.min(23,Math.round(cols[0].scrollTop/ih())),m=Math.min(59,Math.round(cols[1].scrollTop/ih()));S[key]=pad2(h)+pad2(m);el._draw=S[key];el.classList.remove('unset');save();sum();tick()},160)},{passive:true}));
   el._set=v=>{const s=(v||'').replace(/\D/g,'').padStart(4,'0'),h=v?+s.slice(0,2):0,m=v?+s.slice(2):0;el.classList.toggle('unset',!v);
     if(!cols[0].clientHeight)return false;el._mute=performance.now()+500;cols[0].scrollTop=h*ih();cols[1].scrollTop=m*ih();mark();return true};
 }
 mkWheel('tko','tko');mkWheel('eta','eta');
-function wheelSync(){for(const id of['tko','eta']){const el=$(id);if(!el._cols[0].clientHeight)continue;const ih=el._cols[0].firstElementChild.offsetHeight||36;
+function wheelSync(){for(const id of['tko','eta']){const el=$(id);if(!el._cols[0].clientHeight)continue;const ih=(el._cols[0].firstElementChild.getBoundingClientRect().height||36);
   const cur=pad2(Math.round(el._cols[0].scrollTop/ih))+pad2(Math.round(el._cols[1].scrollTop/ih)),want=(S[id]||'').replace(/\D/g,'').padStart(4,'0');
   if(el._draw!==(S[id]||'')){if(el._set(S[id]||''))el._draw=S[id]||''}}}
 function paint(){wheelSync();$('dst').value=S.dst;
