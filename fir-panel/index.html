@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v15</title>
+<title>FIRRY v16</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -989,7 +989,7 @@ $('sgN').onclick=e=>{const b=e.target.closest('b');if(b){S.naps=+b.dataset.v;pai
 $('sgP').onclick=e=>{const b=e.target.closest('b');if(b){S.pilots=+b.dataset.v;paint();save();tick()}};
 $('sM').onclick=()=>{S.adjS-=5;save();tick()};$('sP').onclick=()=>{S.adjS+=5;save();tick()};$('eM').onclick=()=>{S.adjE-=5;save();tick()};$('eP').onclick=()=>{S.adjE+=5;save();tick()};
 if(DEMO)$('demo').textContent='PREVIEW · sample data';
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!DEMO){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!DEMO){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
 setInterval(()=>{tick();gpsUI()},1000);
 paint();startGPS();tick();
 </script></body></html>
