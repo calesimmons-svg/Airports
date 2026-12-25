@@ -1,7 +1,7 @@
 // FIRRY v16 - offline-first service worker.
 // Opens instantly from the cache with NO network (in flight). When online it quietly refreshes the
 // cache in the background; the new version is used the next time the app is opened.
-var CACHE='firry-v16';
+var CACHE='firry-v17';
 var FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){

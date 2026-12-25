@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v16</title>
+<title>FIRRY v17</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -111,12 +111,12 @@ input.in.dst{color:var(--blu);text-transform:uppercase}
 .nxh{font-size:clamp(9px,2.7vh,12px);color:var(--grn);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .nxh em{color:var(--mut);font-style:italic;font-weight:500;font-size:.85em;margin-left:.4em}
 .nxh s{text-decoration:none;font-size:.75em;letter-spacing:.06em;color:var(--mut);margin-right:.2em}
-.gbot{flex:1 1 0;min-height:clamp(44px,12vh,60px);padding:0;overflow:hidden;position:relative;cursor:pointer;background:#0b2a35}
+.gbot{flex:1 1 0;min-height:clamp(44px,12vh,60px);padding:0;overflow:hidden;position:relative;cursor:pointer;background:#040914}
 .gbot canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .nx.near{border-color:#b8741a;background:#241a0c}
 .nx.near .nxk{color:var(--amb)}
 .nx .go{color:var(--mut);font-size:clamp(11px,3.2vh,15px)}
-.gl{position:fixed;inset:0;background:#0a1a22;z-index:30;display:none}
+.gl{position:fixed;inset:0;background:#040914;z-index:30;display:none}
 .gl.open{display:block}
 .gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .gb{position:absolute;right:10px;top:8px;display:flex;gap:6px}
@@ -794,29 +794,36 @@ function gProj(st,lat,lon,cx,cy,R){const l=rad(lon-st.lon),f=rad(lat),f1=rad(st.
 function ring(g,pts,st,cx,cy,R){let pen=false;g.beginPath();
   for(const [lo,la] of pts){const p=gProj(st,la,lo,cx,cy,R);if(p.c>0){pen?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y);pen=true}else pen=false}g.stroke()}
 function bndRings(b){const out=[];if(!b)return out;for(const poly of b[7])for(const r of poly){const a=[];for(let i=0;i<r.length;i+=2)a.push([r[i]/100,r[i+1]/100]);out.push(a)}return out}
+const STARS=Array.from({length:70},(_,i)=>{const r=n=>{const x=Math.sin(i*127.1+n*311.7)*43758.5453;return x-Math.floor(x)};return[r(1),r(2),r(3)>.8?2:1,r(4)*6.28]});
 function gDraw(cv,st,big){
   const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const cx=w/2,cy=h/2,R=(st.fill?Math.max(h/2+4,w*.42):Math.min(w,h)/2-(big?Math.max(14,h*.05):2))*(st.z||1);
-  const gr=g.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);gr.addColorStop(0,'#2a7a8a');gr.addColorStop(1,'#12404d');
+  const now=Date.now();
+  for(const[a,b,c,p] of STARS){g.globalAlpha=.35+.35*Math.sin(now/900+p);g.fillStyle='#cfe0ff';g.fillRect(a*w,b*h,c,c)}
+  g.globalAlpha=1;
+  let gr=g.createRadialGradient(cx,cy,R*.96,cx,cy,R*1.18);gr.addColorStop(0,'rgba(80,160,255,.55)');gr.addColorStop(1,'rgba(80,160,255,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*1.18,0,7);g.fill();
+  gr=g.createRadialGradient(cx-R*.4,cy-R*.45,R*.1,cx,cy,R);gr.addColorStop(0,'#1d6fb8');gr.addColorStop(1,'#082448');
   g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
   g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();
-  if(big){g.strokeStyle='rgba(243,231,207,.13)';g.lineWidth=1;
+  {g.strokeStyle='rgba(170,210,255,.13)';g.lineWidth=big?1:.6;
     for(let lo=-180;lo<180;lo+=30)ring(g,Array.from({length:61},(_,i)=>[lo,-90+i*3]),st,cx,cy,R);
     for(let la=-60;la<=60;la+=30)ring(g,Array.from({length:121},(_,i)=>[-180+i*3,la]),st,cx,cy,R)}
-  g.fillStyle='#e9dcbc';g.strokeStyle='#12303f';g.lineWidth=big?.8:.4;
-  g.fillStyle='#e9dcbc';g.strokeStyle='#e9dcbc';g.lineWidth=1.1;
+  g.fillStyle='#2f7d5b';g.strokeStyle='#2f7d5b';g.lineWidth=1.1;
   TILES.forEach(r=>{let any=false;
     const pts=r.map(([lo,la])=>{const p=gProj(st,la,lo,cx,cy,R);if(p.c>0)any=true;if(p.c<0){const m=Math.hypot(p.rx,p.ry)||1;return[cx+R*p.rx/m,cy-R*p.ry/m]}return[p.x,p.y]});
     if(!any)return;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke()});
-  if(big){g.strokeStyle='#12303f';g.lineWidth=.9;LAND.forEach(r=>ring(g,r,st,cx,cy,R))}
+  g.strokeStyle='rgba(190,255,220,.45)';g.lineWidth=big?.9:.6;LAND.forEach(r=>ring(g,r,st,cx,cy,R));
+  gr=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.3,cx,cy,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,4,20,.6)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
   // FIR outlines: where I am (gold) and what's next (orange)
   if(ME){const cb=findB(ME.la,ME.lo);g.lineWidth=big?2.2:st.reg?1.8:1.2;
     g.strokeStyle='#f2c04c';bndRings(cb).forEach(r=>ring(g,r,st,cx,cy,R));
     if(NX&&NX.bnd){g.strokeStyle='#ff6a2a';bndRings(NX.bnd).forEach(r=>ring(g,r,st,cx,cy,R))}}
   g.restore();
-  g.strokeStyle='#f2c04c';g.lineWidth=big?3:1.5;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  g.strokeStyle='rgba(120,185,255,.6)';g.lineWidth=big?2:1.2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
   if(!ME)return;
   // track line to the next FIR boundary
   const seg=[];const D=NX?NX.dist:0;
