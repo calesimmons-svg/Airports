@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v19</title>
+<title>FIRRY v20</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -103,14 +103,9 @@ input.in.dst{color:var(--blu);text-transform:uppercase}
 .nr.act{border-color:#245c3a}
 .empty{color:var(--mut);text-align:center;font-size:clamp(9px,2.4vh,12px);padding:1.5vh}
 /* next FIR strip + globe */
-.nx{display:flex;align-items:center;gap:1.6vw;padding:.3vh 1.4vw;cursor:pointer;flex:0 0 auto;min-height:clamp(28px,7vh,34px)}
-.nxt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.7em}
-.nxk{flex:0 0 100%;font:700 clamp(8px,2.2vh,11px) ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nxn{font-weight:800;font-size:clamp(12px,3.6vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
-.nxn .ic{font:800 .8em ui-monospace,Menlo,monospace;color:#9cd0ff;background:#0b2a4a;border-radius:4px;padding:0 .3em;margin:0 .25em}
-.nxh{font-size:clamp(9px,2.7vh,12px);color:var(--grn);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.nxh em{color:var(--mut);font-style:italic;font-weight:500;font-size:.85em;margin-left:.4em}
-.nxh s{text-decoration:none;font-size:.75em;letter-spacing:.06em;color:var(--mut);margin-right:.2em}
+.nx{padding:.7vh 1.1vw;cursor:pointer;flex:0 0 auto}
+.nxk{font:700 clamp(8px,2.2vh,11px) ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.3vh}
+.nxhl{flex:0 0 38%;min-width:0}.nxhl .w{font-size:clamp(15px,4.8vh,22px)}.nxhl .p{font-size:clamp(9px,2.5vh,12px)}.nxhl .lbl{font:700 clamp(7px,1.9vh,10px) system-ui;letter-spacing:.08em;color:#3fae6a;text-transform:uppercase}
 .gbot{flex:1 1 0;min-height:clamp(44px,12vh,60px);padding:0;overflow:hidden;position:relative;cursor:pointer;background:#040914}
 .gmode,#gmode{position:absolute;right:6px;bottom:5px;z-index:2;font:700 10px system-ui,-apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8f1ff;background:rgba(8,36,72,.82);border:1px solid rgba(120,185,255,.55);border-radius:999px;padding:3px 10px;cursor:pointer}
 .gbot canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
@@ -150,7 +145,7 @@ input.in.dst{color:var(--blu);text-transform:uppercase}
 <div id="app">
   <div class="card fir"><div class="fh"><span class="flag" id="flag">🌐</span><span class="icao" id="icao">----</span><div class="fn"><b id="fname">Locating…</b><span id="fctry">&nbsp;</span></div><div class="gps" id="gps"><i></i>GPS</div></div><div id="lrows"></div></div>
 
-  <div class="card nx" id="nx"><div class="nxt"><div class="nxk" id="nk">NEXT FIR</div><div class="nxn" id="nn">—</div><div class="nxh" id="nh"></div></div><span class="go">⤢</span></div>
+  <div class="card nx" id="nx"><div class="nxk" id="nk">NEXT ATC</div><div class="fh"><span class="flag" id="nflag">🌐</span><span class="icao" id="nicao">----</span><div class="fn"><b id="nn">—</b><span id="nsub">&nbsp;</span></div><div class="nxhl pc" id="nh"></div><span class="go">⤢</span></div></div>
 
   <div class="card tc">
     <div class="clk"><svg viewBox="0 0 100 100" id="clk"><circle cx="50" cy="50" r="47" fill="#101114" stroke="#3a3d46" stroke-width="2"/><g id="tk" stroke="#8a6a1c" stroke-width="2"></g><line id="hh" x1="50" y1="50" x2="50" y2="26" stroke="#f2b83a" stroke-width="4" stroke-linecap="round"/><line id="mh" x1="50" y1="50" x2="50" y2="14" stroke="#f6f1e5" stroke-width="2.6" stroke-linecap="round"/><line id="sh" x1="50" y1="56" x2="50" y2="10" stroke="#f87171" stroke-width="1.2"/><circle cx="50" cy="50" r="3" fill="#f2b83a"/></svg>
@@ -730,7 +725,7 @@ let shown='';
 let _fc=null;
 function fitText(){
   if(!_fc)_fc=document.createElement('canvas').getContext('2d');
-  document.querySelectorAll('#lrows .w,#lrows .p,#fname').forEach(el=>{
+  document.querySelectorAll('#lrows .w,#lrows .p,#fname,#nx .w,#nx .p,#nn').forEach(el=>{
     el.style.fontSize='';const cs=getComputedStyle(el),avail=el.clientWidth;if(!avail)return;
     let size=parseFloat(cs.fontSize);const toks=(el.textContent||'').split(/\s+/).filter(Boolean);
     const wid=sz=>{_fc.font=cs.fontStyle+' '+cs.fontWeight+' '+sz+'px '+cs.fontFamily;return Math.max(0,...toks.map(t=>_fc.measureText(t).width))};
@@ -787,19 +782,18 @@ function updateNext(){
 }
 const NEAR=100;
 function nxUI(){
-  const b=$('nx');
-  if(!ME){b.classList.remove('near');$('nk').textContent='NEXT ATC';$('nn').textContent='waiting for GPS';$('nh').textContent='';return}
-  if(ME.trk==null){b.classList.remove('near');$('nk').textContent='NEXT ATC';$('nn').textContent='waiting for movement';$('nh').textContent='needs a heading — start rolling';return}
+  const b=$('nx'),setN=(fl,ic,nm,sub,h)=>{$('nflag').textContent=fl;$('nicao').textContent=ic;$('nn').textContent=nm;$('nsub').textContent=sub||'\u00a0';$('nh').innerHTML=h||'';requestAnimationFrame(fitText)};
+  if(!ME){b.classList.remove('near');$('nk').textContent='NEXT ATC';setN('🌐','----','waiting for GPS','');return}
+  if(ME.trk==null){b.classList.remove('near');$('nk').textContent='NEXT ATC';setN('🌐','----','waiting for movement','needs a heading — start rolling');return}
   const hd='HDG '+String(Math.round(ME.trk)%360).padStart(3,'0')+'°'+(ME.gs?' · '+Math.round(ME.gs)+' kt':'');
-  if(!NX){b.classList.remove('near');$('nk').textContent='NEXT ATC · '+hd;$('nn').textContent='none within 700 nm';$('nh').textContent='';return}
+  if(!NX){b.classList.remove('near');$('nk').textContent='NEXT ATC · '+hd;setN('🌐','----','none within 700 nm','');return}
   const near=NX.dist<=NEAR,f=NX.info;
   b.classList.toggle('near',near);
   $('nk').textContent=(near?'⚠ NEXT ATC · ':'NEXT ATC · ')+Math.round(NX.dist)+' nm'+(NX.eta!=null?' · in '+hm(NX.eta):'')+' · '+hd;
-  $('nn').innerHTML=flagOf(f.country,f.icao==='—')+'<span class="ic">'+esc(f.icao)+'</span>'+esc(f.name);
-  const l=f.lk&&L[f.lk[0]];
+  const l=f.lk&&L[f.lk[0]];let h='';
   if(l){const i=l[1].indexOf(' — '),w=i<0?l[1]:l[1].slice(i+3);
-    $('nh').innerHTML='<s>HELLO</s> '+esc(w)+(l[2]?'<em>'+esc(l[2])+'</em>':'')}
-  else $('nh').textContent=f.country||'';
+    h='<div class="lbl">'+esc(l[0].replace(/ \(.*\)/,''))+' · Hello</div><div class="w h">'+esc(w)+'</div>'+(l[2]?'<div class="p">'+esc(l[2]).replace(/-/g,'\u2011')+'</div>':'')}
+  setN(flagOf(f.country,f.icao==='—'),f.icao,f.name,(f.sub?f.sub.split(' · ')[0]+' · ':'')+(f.country||''),h);
 }
 /* ---------- little globe (from the C-5 Spotting page) ---------- */
 function gProj(st,lat,lon,cx,cy,R){const l=rad(lon-st.lon),f=rad(lat),f1=rad(st.lat);
