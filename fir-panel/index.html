@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v25</title>
+<title>FIRRY v26</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -162,7 +162,7 @@ input.in.dst{color:var(--blu);text-transform:uppercase}
 .demo{position:fixed;right:5px;bottom:2px;font-size:8px;color:var(--amb);opacity:.8;pointer-events:none}
 </style></head><body>
 <div id="app">
-  <div class="card fir"><div class="fh"><span class="flag" id="flag">🌐</span><span class="icao" id="icao">----</span><div class="fn"><b id="fname">Locating…</b><span id="fctry">&nbsp;</span></div><div class="gcol"><div class="gps" id="gps"><i></i>GPS</div><div class="ver">v25</div></div></div><div class="hfbar" id="hfbar"></div><div id="lrows"></div></div>
+  <div class="card fir"><div class="fh"><span class="flag" id="flag">🌐</span><span class="icao" id="icao">----</span><div class="fn"><b id="fname">Locating…</b><span id="fctry">&nbsp;</span></div><div class="gcol"><div class="gps" id="gps"><i></i>GPS</div><div class="ver">v26</div></div></div><div class="hfbar" id="hfbar"></div><div id="lrows"></div></div>
 
   <div class="card nx" id="nx"><div class="nxk" id="nk">NEXT ATC</div><div class="fh"><span class="flag" id="nflag">🌐</span><span class="icao" id="nicao">----</span><div class="fn"><b id="nn">—</b><span id="nsub">&nbsp;</span></div><div class="nxhl pc" id="nh"></div><span class="go">⤢</span></div></div>
 
@@ -729,7 +729,7 @@ const APM=new Map(APT.map(x=>[x[0],x]));
 const HF={KZAK:'San Francisco Radio',KZNY:'New York Radio',RJJJ:'Tokyo Radio',EGGX:'Shanwick Radio',CZQO:'Gander Radio',BIRD:'Reykjavik Radio',LPPO:'Santa Maria Radio',GCCO:'Canarias Radio',GOOC:'Dakar Radio',GVSC:'Sal Radio',DGAO:'Accra Radio',ENOB:'Bodo Radio',NZZT:'Auckland Radio',NFFF:'Nadi Radio',NTTT:'Tahiti Radio',TTZO:'Piarco Radio',YOCN:'Brisbane Radio',YFLD:'Brisbane Radio',YINE:'Brisbane Radio',YCOL:'Brisbane Radio',YTSN:'Brisbane Radio',YINS:'Brisbane Radio',YIND:'Brisbane Radio','PAZA-A':'Arctic Radio','PAZA-P':'Anchorage Radio',SBAO:'Atlantico Radio','SBAO-N':'Atlantico Radio','SBAO-NE':'Atlantico Radio','SBAO-NW':'Atlantico Radio','SBAO-S':'Atlantico Radio','SBAO-SE':'Atlantico Radio','SBAO-SW':'Atlantico Radio',SCIZ:'Pascua Radio',SUEO:'Montevideo Radio','GMAC-O':'Agadir Radio',FAJO:'Johannesburg Radio'};
 const LGNX={KZNY:'KZWY',KZWY:'KZWY',KZAK:'KZAK',KZA1:'KZAK',GCCO:'GCCC',CZQO:'CZQX',NZZT:'NZZO',NSTU:'NSTU'};
 function lgnOf(f){const c=(f&&(f.fir&&f.fir!=='—'?f.fir:f.icao))||'';const k=LGNX[c]||c;return /^[A-Z]{4}$/.test(k)?k:''}
-function lgnChip(f){const c=lgnOf(f);return c?'<i class="lgn" title="CPDLC logon code">LOGON '+c+'</i>':''}
+function lgnChip(f){return '';const c=lgnOf(f);return c&&c!==f.icao?'<i class="lgn" title="CPDLC logon code">LOGON '+c+'</i>':''}
 function curFIR(lat,lon){
   const r=curFIR0(lat,lon),b=findB(lat,lon),u=b&&UNITS.UN[b[0]];
   if(r&&b&&HF[b[0]])r.hf=HF[b[0]];
