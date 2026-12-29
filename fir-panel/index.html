@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v23</title>
+<title>FIRRY v24</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -1035,8 +1035,8 @@ function mkWheel(id,key){const el=$(id);el.innerHTML='';const cols=[];
   el._cols=cols;let tm=null;el._mute=0;
   const ih=()=>(cols[0].firstElementChild.getBoundingClientRect().height||36);
   const mark=()=>cols.forEach(c=>{const k=Math.round(c.scrollTop/ih());[...c.children].forEach((x,i)=>x.classList.toggle('on',i===k))});
-  cols.forEach(c=>c.addEventListener('scroll',()=>{if(performance.now()<el._mute)return;mark();clearTimeout(tm);tm=setTimeout(()=>{const h=Math.min(23,Math.round(cols[0].scrollTop/ih())),m=Math.min(59,Math.round(cols[1].scrollTop/ih()));S[key]=pad2(h)+pad2(m);el._draw=S[key];el.classList.remove('unset');save();sum();tick()},160)},{passive:true}));
-  el._set=v=>{const s=(v||'').replace(/\D/g,'').padStart(4,'0'),h=v?+s.slice(0,2):0,m=v?+s.slice(2):0;el.classList.toggle('unset',!v);
+  cols.forEach(c=>c.addEventListener('scroll',()=>{if(performance.now()<el._mute)return;mark();clearTimeout(tm);tm=setTimeout(()=>{const h=Math.min(23,Math.round(cols[0].scrollTop/ih())),m=Math.min(59,Math.round(cols[1].scrollTop/ih()));S[key]=pad2(h)+pad2(m);el._draw=S[key];el.classList.remove('unset');if(key==='eta'&&!S.tko){const t=$('tko'),a=Math.min(23,Math.round(t._cols[0].scrollTop/ih())),b=Math.min(59,Math.round(t._cols[1].scrollTop/ih()));S.tko=pad2(a)+pad2(b);t._draw=S.tko;t.classList.remove('unset')}save();sum();tick()},160)},{passive:true}));
+  el._set=v=>{const s=(v||'').replace(/\D/g,'').padStart(4,'0'),nz=new Date(),h=v?+s.slice(0,2):(key==='tko'?nz.getUTCHours():0),m=v?+s.slice(2):(key==='tko'?nz.getUTCMinutes():0);el.classList.toggle('unset',!v);
     if(!cols[0].clientHeight)return false;el._mute=performance.now()+500;cols[0].scrollTop=h*ih();cols[1].scrollTop=m*ih();mark();return true};
 }
 mkWheel('tko','tko');mkWheel('eta','eta');
