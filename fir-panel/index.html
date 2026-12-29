@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v21</title>
+<title>FIRRY v22</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -13,6 +13,7 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font:13px/1.15 -apple
 .card{background:var(--card);border:1px solid var(--line);border-radius:9px}
 /* FIR band */
 .fir{padding:.7vh 1.1vw;flex:0 0 auto}
+.lgn{display:inline-block;font:800 .82em ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#9be7ff;background:rgba(40,150,210,.2);border:1px solid rgba(110,200,255,.5);border-radius:5px;padding:0 .4em;margin-right:.5em;white-space:nowrap;font-style:normal}
 .hfbar{display:none;margin:.5vh 0 .2vh;align-items:center;gap:.6em;font:800 clamp(9px,2.6vh,12px) ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#ffd98a;text-transform:uppercase;background:linear-gradient(90deg,rgba(255,170,40,.22),rgba(255,170,40,.04));border:1px solid rgba(255,190,80,.55);border-radius:999px;padding:.3vh 1.2vw;animation:hfpop .6s cubic-bezier(.2,1.6,.4,1) both,hfglow 2.4s ease-in-out .6s infinite}
 .hfbar.on{display:flex}
 .hfbar .hfe{font-size:1.9em;line-height:1;display:inline-block;animation:hfbob 1.6s ease-in-out infinite}
@@ -723,6 +724,9 @@ const APT=[["07MT","Glasgow Industrial Airport","America/Denver",-420],["AGGH","
 const APM=new Map(APT.map(x=>[x[0],x]));
 /* ---------- FIR ---------- */
 const HF={KZAK:'San Francisco Radio',KZNY:'New York Radio',RJJJ:'Tokyo Radio',EGGX:'Shanwick Radio',CZQO:'Gander Radio',BIRD:'Reykjavik Radio',LPPO:'Santa Maria Radio',GCCO:'Canarias Radio',GOOC:'Dakar Radio',GVSC:'Sal Radio',DGAO:'Accra Radio',ENOB:'Bodo Radio',NZZT:'Auckland Radio',NFFF:'Nadi Radio',NTTT:'Tahiti Radio',TTZO:'Piarco Radio',YOCN:'Brisbane Radio',YFLD:'Brisbane Radio',YINE:'Brisbane Radio',YCOL:'Brisbane Radio',YTSN:'Brisbane Radio',YINS:'Brisbane Radio',YIND:'Brisbane Radio','PAZA-A':'Arctic Radio','PAZA-P':'Anchorage Radio',SBAO:'Atlantico Radio','SBAO-N':'Atlantico Radio','SBAO-NE':'Atlantico Radio','SBAO-NW':'Atlantico Radio','SBAO-S':'Atlantico Radio','SBAO-SE':'Atlantico Radio','SBAO-SW':'Atlantico Radio',SCIZ:'Pascua Radio',SUEO:'Montevideo Radio','GMAC-O':'Agadir Radio',FAJO:'Johannesburg Radio'};
+const LGNX={KZNY:'KZWY',KZWY:'KZWY',KZAK:'KZAK',KZA1:'KZAK',GCCO:'GCCC',CZQO:'CZQX',NZZT:'NZZO',NSTU:'NSTU'};
+function lgnOf(f){const c=(f&&(f.fir&&f.fir!=='—'?f.fir:f.icao))||'';const k=LGNX[c]||c;return /^[A-Z]{4}$/.test(k)?k:''}
+function lgnChip(f){const c=lgnOf(f);return c?'<i class="lgn" title="CPDLC logon code">LOGON '+c+'</i>':''}
 function curFIR(lat,lon){
   const r=curFIR0(lat,lon),b=findB(lat,lon),u=b&&UNITS.UN[b[0]];
   if(r&&b&&HF[b[0]])r.hf=HF[b[0]];
@@ -756,7 +760,7 @@ addEventListener('resize',()=>requestAnimationFrame(fitText));addEventListener('
 function showFIR(f){
   if(!f)return;const key=f.icao+f.name+(f.hf||'');if(key===shown)return;const hadHF=!!shownHF;shown=key;shownHF=f.hf||'';
   $('flag').textContent=flagOf(f.country,f.icao==='—');
-  $('icao').textContent=f.icao;$('fname').textContent=f.name;$('fctry').textContent=f.sub?f.sub+' · '+f.country:(f.name===f.country?'Flight information region':f.country);
+  $('icao').textContent=f.icao;$('fname').textContent=f.name;$('fctry').innerHTML=lgnChip(f)+esc(f.sub?f.sub+' · '+f.country:(f.name===f.country?'Flight information region':f.country));
   const sp=(t,p)=>{const i=t.indexOf(' — ');return i<0?[t,p]:[t.slice(i+3),p]};
   const ks=f.lk.slice(0,3),cls=ks.length===1?'one':ks.length===2?'two':'three';
   $('lrows').className=cls;document.body.classList.toggle('l3',ks.length>=3);
@@ -803,7 +807,7 @@ function updateNext(){
 }
 const NEAR=100;
 function nxUI(){
-  const b=$('nx'),setN=(fl,ic,nm,sub,h)=>{$('nflag').textContent=fl;$('nicao').textContent=ic;$('nn').textContent=nm;$('nsub').textContent=sub||'\u00a0';$('nh').innerHTML=h||'';requestAnimationFrame(fitText)};
+  const b=$('nx'),setN=(fl,ic,nm,sub,h,lg)=>{$('nflag').textContent=fl;$('nicao').textContent=ic;$('nn').textContent=nm;$('nsub').innerHTML=(lg||'')+esc(sub||'')||'\u00a0';$('nh').innerHTML=h||'';requestAnimationFrame(fitText)};
   if(!ME){b.classList.remove('near');$('nk').textContent='NEXT ATC';setN('🌐','----','waiting for GPS','');return}
   if(ME.trk==null){b.classList.remove('near');$('nk').textContent='NEXT ATC';setN('🌐','----','waiting for movement','needs a heading — start rolling');return}
   const hd='HDG '+String(Math.round(ME.trk)%360).padStart(3,'0')+'°'+(ME.gs?' · '+Math.round(ME.gs)+' kt':'');
@@ -814,7 +818,7 @@ function nxUI(){
   const l=f.lk&&L[f.lk[0]];let h='';
   if(l){const i=l[1].indexOf(' — '),w=i<0?l[1]:l[1].slice(i+3);
     h='<div class="lbl">'+esc(l[0].replace(/ \(.*\)/,''))+' · Hello</div><div class="w h">'+esc(w)+'</div>'+(l[2]?'<div class="p">'+esc(l[2]).replace(/-/g,'\u2011')+'</div>':'')}
-  setN(flagOf(f.country,f.icao==='—'),f.icao,f.name,(f.hf?f.hf+' · HF':(f.sub?f.sub.split(' · ')[0]+' · ':'')+(f.country||'')),h);
+  setN(flagOf(f.country,f.icao==='—'),f.icao,f.name,(f.hf?f.hf+' · HF':(f.sub?f.sub.split(' · ')[0]+' · ':'')+(f.country||'')),h,lgnChip(f));
 }
 /* ---------- little globe (from the C-5 Spotting page) ---------- */
 function gProj(st,lat,lon,cx,cy,R){const l=rad(lon-st.lon),f=rad(lat),f1=rad(st.lat);
