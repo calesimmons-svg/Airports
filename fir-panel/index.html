@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FIRRY v22</title>
+<title>FIRRY v23</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIRRY"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2a4a">
 <style>
@@ -868,6 +868,10 @@ function gDraw(cv,st,big){
     if(NX&&NX.bnd){g.strokeStyle='#ff6a2a';bndRings(NX.bnd).forEach(r=>ring(g,r,st,cx,cy,R))}}
   g.restore();
   g.strokeStyle='rgba(120,185,255,.6)';g.lineWidth=big?2:1.2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  if(st.scale){const nmpx=R/3440,tgt=w*.28/nmpx*1.15078,nice=[5,10,20,25,50,100,200,250,500,1000,2000].filter(v=>v<=tgt).pop()||5,len=nice/1.15078*nmpx,x0=10,y0=h-12;
+    g.strokeStyle='rgba(4,16,30,.85)';g.lineWidth=4.5;g.beginPath();g.moveTo(x0,y0-4);g.lineTo(x0,y0);g.lineTo(x0+len,y0);g.lineTo(x0+len,y0-4);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=1.8;g.beginPath();g.moveTo(x0,y0-4);g.lineTo(x0,y0);g.lineTo(x0+len,y0);g.lineTo(x0+len,y0-4);g.stroke();
+    g.font='700 9px system-ui,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.strokeStyle='rgba(4,16,30,.85)';g.lineWidth=3;g.strokeText(nice+' mi',x0,y0-6);g.fillStyle='#fff';g.fillText(nice+' mi',x0,y0-6)}
   if(!ME)return;
   // track line to the next FIR boundary
   const seg=[];const D=NX?NX.dist:0;
@@ -889,8 +893,11 @@ const GS={lon:-122,lat:25,z:1,tl:null,auto:false,drag:null};
 let GFULL=false;try{GFULL=localStorage.getItem('firryGlobeFull')==='1'}catch(e){}
 function gmodeUI(){$('gmode').textContent=GFULL?'Zoomed':'Full globe'}
 gmodeUI();$('gmode').onclick=e=>{e.stopPropagation();GFULL=!GFULL;try{localStorage.setItem('firryGlobeFull',GFULL?'1':'0')}catch(_){}gmodeUI();miniDraw()};
+const ZMI=500,ZMI_OCEAN=2500;
 function miniDraw(){if(!ME)return;const la=Math.max(-60,Math.min(70,ME.la));
-  gDraw($('gbc'),{lon:ME.lo,lat:la,reg:1,fill:1},false);
+  const cv=$('gbc'),w=cv.clientWidth,h=cv.clientHeight;let z=1,scale=0;
+  if(!GFULL&&w&&h){const here=curFIR(ME.la,ME.lo),mi=here&&here.hf?ZMI_OCEAN:ZMI,R0=Math.max(h/2+4,w*.42);z=(w*3440/(mi/1.15078))/R0;scale=1}
+  gDraw(cv,{lon:ME.lo,lat:la,reg:1,fill:1,z,scale},false);
 }
 function gFocus(){if(!ME)return;GS.z=NX&&NX.dist<400?3:2;GS.tl={lon:ME.lo,lat:Math.max(-60,Math.min(70,ME.la))};GS.auto=false;$('g-auto').classList.remove('on')}
 function capUI(){if(!ME){$('gcap').textContent='Waiting for GPS…';return}
